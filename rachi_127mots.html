@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מילים של רש"י — Mots de Rachi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1209;--ink2:#4a3520;--gold:#b8860b;--parch:#fdf6e3;
+  --parch2:#f5ead0;--parch3:#ede0c0;--border:#c8a96e;
+  --green:#2d6a2d;--green-bg:#e8f5e8;--red:#8b2020;--red-bg:#fceaea;
+}
+body{font-family:'Spectral',Georgia,serif;background:#2c1f0e;background-image:radial-gradient(ellipse at 20% 20%,#3d2b10 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,#1a0f05 0%,transparent 60%);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem}
+.shell{width:100%;max-width:860px;background:var(--parch);border:2px solid var(--border);border-radius:4px;box-shadow:0 0 0 6px #1a0f05,0 20px 60px rgba(0,0,0,.6);overflow:hidden;position:relative}
+.shell::before{content:'';position:absolute;inset:6px;border:1px solid rgba(184,134,11,.3);border-radius:2px;pointer-events:none;z-index:0}
+.header{background:var(--parch2);border-bottom:2px solid var(--border);padding:1.5rem 2rem 1rem;text-align:center;position:relative}
+.header-deco{font-size:12px;color:var(--gold);letter-spacing:.3em;text-transform:uppercase;margin-bottom:6px}
+.header h1{font-family:'Frank Ruhl Libre',serif;font-size:2rem;font-weight:900;color:var(--ink);direction:rtl;line-height:1.2}
+.header h1 span{color:var(--gold)}
+.header-sub{font-size:.9rem;color:var(--ink2);font-style:italic;margin-top:4px}
+.score-bar{display:flex;align-items:center;gap:1rem;padding:.8rem 2rem;background:var(--parch3);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.score-num{font-family:'Frank Ruhl Libre',serif;font-size:1.1rem;font-weight:700;color:var(--ink)}
+.score-label{font-size:.75rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+.prog-wrap{flex:1;min-width:120px;height:5px;background:var(--parch2);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .5s ease}
+.ctr{font-size:.8rem;color:var(--ink2);font-style:italic;margin-right:auto}
+.mode-bar{display:flex;align-items:center;gap:8px;padding:.7rem 2rem;border-bottom:1px solid var(--border);background:var(--parch);flex-wrap:wrap}
+.mode-lbl{font-size:.75rem;color:var(--ink2);font-style:italic;margin-left:4px}
+.btn{padding:5px 14px;border-radius:3px;border:1px solid var(--border);background:var(--parch2);font-family:'Spectral',serif;font-size:.82rem;color:var(--ink2);cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--parch3);color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.active{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:600}
+.btn.shuffle{background:var(--ink);color:var(--parch);border-color:var(--ink);margin-right:auto}
+.btn.shuffle:hover{background:var(--ink2)}
+.main{padding:1.5rem 2rem}
+.cols{display:flex;gap:1.5rem;align-items:flex-start}
+.col-l{flex:1.1;min-width:0}
+.col-r{flex:1;min-width:0;padding-right:1.5rem;border-right:1px solid var(--border)}
+.lbl{font-size:.68rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.sent-he{font-family:'Frank Ruhl Libre',serif;font-size:1.2rem;line-height:2;direction:rtl;text-align:right;color:var(--ink);margin-bottom:10px}
+.sent-fr{font-size:.9rem;line-height:1.7;color:var(--ink2);font-style:italic;margin-bottom:8px;direction:ltr;text-align:left}
+.blank{display:inline-block;border-bottom:2px solid var(--gold);min-width:75px;text-align:center;padding:0 4px;vertical-align:middle;font-weight:700}
+.fb{font-size:.85rem;margin-top:12px;padding:8px 12px;border-radius:3px;direction:ltr;text-align:left}
+.fb.ok{color:var(--green);background:var(--green-bg);border-left:3px solid var(--green)}
+.fb.ko{color:var(--red);background:var(--red-bg);border-left:3px solid var(--red)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile-wrap{position:relative}
+.tile{padding:7px 15px;border-radius:3px;border:1px solid var(--border);background:var(--parch2);font-family:'Frank Ruhl Libre',serif;font-size:1rem;color:var(--ink);cursor:pointer;direction:rtl;transition:background .15s,transform .1s;display:block;white-space:nowrap}
+.tile:hover{background:var(--parch3);transform:translateY(-1px)}
+.tile:active{transform:scale(.97)}
+.tile.ok{background:var(--green-bg);border-color:var(--green);color:var(--green);cursor:default;transform:none;font-weight:700}
+.tile.ko{background:var(--red-bg);border-color:var(--red);color:var(--red);cursor:default;transform:none}
+.tile.off{opacity:.3;cursor:default;transform:none}
+.tooltip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--parch);font-family:'Spectral',serif;font-size:.78rem;font-style:italic;padding:5px 10px;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:10;direction:ltr}
+.tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--ink)}
+.tile-wrap:hover .tooltip{display:block}
+.tile-wrap.answered .tooltip{display:none!important}
+.nav{display:flex;gap:8px;align-items:center;padding:1rem 2rem 1.5rem;border-top:1px solid var(--border);margin-top:.5rem}
+.footer{text-align:center;padding:.6rem;background:var(--parch3);border-top:1px solid var(--border);font-size:.7rem;color:var(--ink2);font-style:italic}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div class="header-deco">✦ מילון רש"י ✦</div>
+    <h1>מילים שחידש <span>רש"י</span></h1>
+    <div class="header-sub">127 mots inventés par Rachi — Jeu de tuiles interactif</div>
+  </div>
+  <div class="score-bar">
+    <span class="score-label">Score</span>
+    <span class="score-num" id="sc">0 / 0</span>
+    <div class="prog-wrap"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+    <span class="ctr" id="ctr"></span>
+  </div>
+  <div class="mode-bar">
+    <span class="mode-lbl">Affichage :</span>
+    <button class="btn active" id="btnHe" onclick="setMode('he')">עברית</button>
+    <button class="btn" id="btnFr" onclick="setMode('fr')">Français</button>
+    <button class="btn" id="btnBoth" onclick="setMode('both')">Les deux</button>
+    <button class="btn shuffle" onclick="shuffleAll()">🔀 Mélanger</button>
+  </div>
+  <div class="main"><div id="card"></div></div>
+  <div class="nav">
+    <button class="btn" id="prev" onclick="go(-1)">← Précédent</button>
+    <button class="btn" id="next" onclick="go(1)">Suivant →</button>
+  </div>
+  <div class="footer">רבי שלמה יצחקי • 1040–1105 • טרואה, צרפת — Rachi, maître des mots</div>
+</div>
+<script>
+const ALL=[
+// ── GROUPE 1 : déjà dans le jeu ──
+{w:"הצלחה",m:"réussite, succès",he:"ה____ שלו בבחינות הייתה פרי של עבודה קשה.",fr:"Sa ___ aux examens était le fruit d'un travail acharné.",d:["הסכמה","שאיפה","תמיכה"],tr:{הצלחה:"réussite",הסכמה:"accord",שאיפה:"aspiration",תמיכה:"soutien"}},
+{w:"שאיפה",m:"aspiration, désir profond",he:"ה____ שלו הייתה להיות רופא ולעזור לאחרים.",fr:"Son ___ était de devenir médecin et d'aider les autres.",d:["הצלחה","תמיכה","הסכמה"],tr:{שאיפה:"aspiration",הצלחה:"réussite",תמיכה:"soutien",הסכמה:"accord"}},
+{w:"תמיכה",m:"soutien, aide",he:"הוא קיבל ____ מלאה ממשפחתו בתקופה הקשה.",fr:"Il reçut un ___ total de sa famille durant cette période difficile.",d:["שאיפה","הצלחה","פרידה"],tr:{תמיכה:"soutien",שאיפה:"aspiration",הצלחה:"réussite",פרידה:"séparation"}},
+{w:"שקידה",m:"assiduité, application soutenue",he:"רק בזכות ____ ומסירות הגיע לפסגה.",fr:"C'est grâce à sa ___ et son dévouement qu'il atteignit le sommet.",d:["סבלנות","הבלגה","נמיכות"],tr:{שקידה:"assiduité",סבלנות:"patience",הבלגה:"retenue",נמיכות:"humilité"}},
+{w:"רעידה",m:"tremblement involontaire",he:"____ קלה עברה בידיו כשפתח את המכתב.",fr:"Un léger ___ traversa ses mains en ouvrant la lettre.",d:["תבערה","קרקוש","שפשוף"],tr:{רעידה:"tremblement",תבערה:"incendie",קרקוש:"grincement",שפשוף:"frottement"}},
+{w:"יהדות",m:"judaïsme, identité juive",he:"הוא חזר ל____ לאחר שנים רבות של התרחקות.",fr:"Il revint au ___ après de nombreuses années d'éloignement.",d:["יסודי","הבנה","הסכמה"],tr:{יהדות:"judaïsme",יסודי:"fondamental",הבנה:"compréhension",הסכמה:"accord"}},
+{w:"מאסר",m:"emprisonnement, prison",he:"הוא נדון ל____ של חמש שנים בשל פשעו.",fr:"Il fut condamné à cinq ans de ___.",d:["נופש","הבלגה","פרידה"],tr:{מאסר:"prison",נופש:"vacances",הבלגה:"retenue",פרידה:"séparation"}},
+{w:"תחבושת",m:"pansement, bandage",he:"האחות כרכה ____ על פצע ידו.",fr:"L'infirmière noua un ___ autour de sa blessure.",d:["תבערה","ריסוס","שפשוף"],tr:{תחבושת:"pansement",תבערה:"incendie",ריסוס:"vaporisation",שפשוף:"frottement"}},
+{w:"הוכחה",m:"preuve, démonstration",he:"המדען הציג ____ חותכת לתיאורייתו.",fr:"Le scientifique présenta une ___ décisive de sa théorie.",d:["התרסה","הסכמה","פגינה"],tr:{הוכחה:"preuve",התרסה:"insolence",הסכמה:"accord",פגינה:"protestation"}},
+{w:"הסכמה",m:"accord, consensus",he:"לאחר דיון ארוך הגיעו לידי ____ מלאה.",fr:"Après une longue discussion, ils parvinrent à un ___ complet.",d:["הוכחה","התאמת","הבנה"],tr:{הסכמה:"accord",הוכחה:"preuve",התאמת:"confirmation",הבנה:"compréhension"}},
+{w:"אירוע",m:"événement, manifestation",he:"ה____ המשפחתי נערך באולם יפה.",fr:"La ___ familiale se déroula dans une belle salle.",d:["נופש","תולדה","פיצול"],tr:{אירוע:"événement",נופש:"vacances",תולדה:"conséquence",פיצול:"division"}},
+{w:"גמגום",m:"hésitation, doute, bégaiement",he:"היו ____ רבים לגבי הצעדים הבאים.",fr:"Il y avait de nombreuses ___ quant aux prochaines étapes.",d:["קרקוש","קשקוש","סילוף"],tr:{גמגום:"hésitation",קרקוש:"grincement",קשקוש:"cliquetis",סילוף:"falsification"}},
+{w:"נופש",m:"repos, vacances, détente",he:"הם יצאו ל____ שבועי בהרים.",fr:"Ils partirent en ___ d'une semaine à la montagne.",d:["שביל","יובש","עייפות"],tr:{נופש:"vacances",שביל:"sentier",יובש:"sécheresse",עייפות:"fatigue"}},
+{w:"פרידה",m:"séparation, adieu",he:"ה____ בתחנת הרכבת הייתה מרגשת ומלאת דמעות.",fr:"Les ___ sur le quai de la gare étaient émouvantes.",d:["פגינה","פחיתות","שובבות"],tr:{פרידה:"séparation",פגינה:"protestation",פחיתות:"dépréciation",שובבות:"espièglerie"}},
+{w:"כעסן",m:"colérique, irascible",he:"הוא ____ ידוע שאיבד את שלוותו בכל ויכוח.",fr:"C'est un ___ notoire qui perdait son calme à chaque débat.",d:["שתקן","מקשן","עצרן"],tr:{כעסן:"colérique",שתקן:"taciturne",מקשן:"questionneur",עצרן:"avare"}},
+{w:"רהוט",m:"fluide, éloquent, coulant",he:"הדובר העביר נאום ____ ומרשים.",fr:"L'orateur fit un discours ___ et impressionnant.",d:["דווקני","יסודי","קלוש"],tr:{רהוט:"fluide/éloquent",דווקני:"méticuleux",יסודי:"fondamental",קלוש:"ténu"}},
+{w:"תמוה",m:"étrange, surprenant, déconcertant",he:"המנהג ה____ הזה לא קיבל הסבר עד היום.",fr:"Cette coutume ___ n'a jamais reçu d'explication.",d:["קלוש","דלוח","גבנוני"],tr:{תמוה:"étrange",קלוש:"ténu",דלוח:"trouble",גבנוני:"tortueux"}},
+{w:"עייפות",m:"fatigue, épuisement",he:"אחרי יום עבודה ארוך, ה____ הכתה בו.",fr:"Après une longue journée de travail, la ___ l'accabla.",d:["נמיכות","יובש","הבלגה"],tr:{עייפות:"fatigue",נמיכות:"humilité",יובש:"sécheresse",הבלגה:"retenue"}},
+{w:"התפלפל",m:"discuter avec acuité, argumenter",he:"הסטודנטים אהבו ____ בשאלות הפילוסופיות.",fr:"Les étudiants aimaient ___ sur les questions philosophiques.",d:["התרסה","התאמת","הבלגה"],tr:{התפלפל:"argumenter",התרסה:"insolence",התאמת:"confirmation",הבלגה:"retenue"}},
+{w:"שפשוף",m:"frottement, friction",he:"ה____ החזק ניקה את הכתמים מהבד.",fr:"Le fort ___ ôta les taches du tissu.",d:["ריסוס","קשקוש","קרקוש"],tr:{שפשוף:"frottement",ריסוס:"vaporisation",קשקוש:"cliquetis",קרקוש:"grincement"}},
+{w:"קמצנות",m:"avarice, ladrerie",he:"ה____ שלו הגיעה לקיצוניות; הוא לא כיבד אורחים.",fr:"Son ___ était extrême ; il n'offrait rien à ses invités.",d:["סבלנות","צחות","שובבות"],tr:{קמצנות:"avarice",סבלנות:"patience",צחות:"pureté du style",שובבות:"espièglerie"}},
+{w:"בדחן",m:"bouffon, amuseur",he:"הוא היה ____ מפורסם שגרם לכולם לצחוק בחתונה.",fr:"C'était un ___ célèbre qui faisait rire tout le monde aux mariages.",d:["פרשן","שתקן","כעסן"],tr:{בדחן:"bouffon",פרשן:"commentateur",שתקן:"taciturne",כעסן:"colérique"}},
+{w:"פרשן",m:"commentateur, exégète",he:"ה____ הסביר את משמעות הפסוק הקשה.",fr:"Le ___ expliqua la signification du verset difficile.",d:["בדחן","מקשן","טיילן"],tr:{פרשן:"commentateur",בדחן:"bouffon",מקשן:"questionneur",טיילן:"randonneur"}},
+{w:"שתקן",m:"taciturne, silencieux",he:"הוא ____ גדול; לעיתים נדירות הוא מביע את דעתו.",fr:"C'est un grand ___ ; il exprime rarement son avis.",d:["כעסן","עצרן","צנון"],tr:{שתקן:"taciturne",כעסן:"colérique",עצרן:"avare",צנון:"froid/apathique"}},
+{w:"סבלנות",m:"patience, tolérance",he:"צריך הרבה ____ כדי ללמד ילדים קטנים.",fr:"Il faut beaucoup de ___ pour enseigner aux jeunes enfants.",d:["קמצנות","שובבות","נמיכות"],tr:{סבלנות:"patience",קמצנות:"avarice",שובבות:"espièglerie",נמיכות:"humilité"}},
+{w:"ביאור",m:"explication, commentaire",he:"ה____ של רשי לפסוק הזה שינה את ההבנה המקובלת.",fr:"Le ___ de Rachi sur ce verset transforma la compréhension habituelle.",d:["הוכחה","הסכמה","גיליון"],tr:{ביאור:"explication",הוכחה:"preuve",הסכמה:"accord",גיליון:"feuille/numéro"}},
+{w:"תכוף",m:"fréquent, répété, rapproché",he:"הגשמים ה____ גרמו לנזקים רבים.",fr:"Les pluies ___ causèrent de nombreux dégâts.",d:["יסודי","רהוט","דווקני"],tr:{תכוף:"fréquent",יסודי:"fondamental",רהוט:"fluide",דווקני:"méticuleux"}},
+{w:"מתעקש",m:"obstiné, qui insiste",he:"הוא ____ על דעתו ולא הסכים לשנותה.",fr:"Il restait ___ dans son opinion et refusait de la changer.",d:["דווקני","מקשן","שתקן"],tr:{מתעקש:"obstiné",דווקני:"méticuleux",מקשן:"questionneur",שתקן:"taciturne"}},
+{w:"התאמת",m:"confirmation, vérification",he:"ה____ של הנתונים לקחה שעות רבות.",fr:"La ___ des données prit de nombreuses heures.",d:["הסכמה","הוכחה","התרסה"],tr:{התאמת:"confirmation",הסכמה:"accord",הוכחה:"preuve",התרסה:"insolence"}},
+{w:"פחיתות",m:"dépréciation, infériorité",he:"הוא דיבר על ה____ שבמעשיו בצניעות רבה.",fr:"Il évoqua avec humilité la ___ de ses actes.",d:["פרידה","פגינה","שובבות"],tr:{פחיתות:"dépréciation",פרידה:"séparation",פגינה:"protestation",שובבות:"espièglerie"}},
+{w:"צחות",m:"pureté, élégance du style",he:"ה____ של לשונו הפתיעה את כולם.",fr:"La ___ de son style surprit tout le monde.",d:["קמצנות","נמיכות","שקידה"],tr:{צחות:"pureté du style",קמצנות:"avarice",נמיכות:"humilité",שקידה:"assiduité"}},
+{w:"שפוי",m:"sain d'esprit, sensé, équilibré",he:"למרות הלחץ הגדול, הוא נראה ____ ורגוע.",fr:"Malgré la forte pression, il semblait ___ et calme.",d:["רהוט","יסודי","קלוש"],tr:{שפוי:"sensé/équilibré",רהוט:"fluide",יסודי:"fondamental",קלוש:"ténu"}},
+{w:"גיליון",m:"feuille, numéro de journal",he:"ה____ החדש של העיתון יצא הבוקר.",fr:"Le nouveau ___ du journal est sorti ce matin.",d:["ביאור","מחברת","תולדה"],tr:{גיליון:"feuille/numéro",ביאור:"explication",מחברת:"cahier",תולדה:"conséquence"}},
+{w:"דלוח",m:"trouble, opaque (liquide)",he:"המים היו ____ ולא ניתן היה לשתות אותם.",fr:"L'eau était ___ et impossible à boire.",d:["קלוש","תמוה","גבנוני"],tr:{דלוח:"trouble/boueux",קלוש:"ténu",תמוה:"étrange",גבנוני:"tortueux"}},
+{w:"התרסה",m:"insolence, provocation",he:"דבריו לא היו ביקורת אלא ____ גרידא.",fr:"Ses propos n'étaient pas une critique mais de la pure ___.",d:["שובבות","פגינה","נמיכות"],tr:{התרסה:"insolence",שובבות:"espièglerie",פגינה:"protestation",נמיכות:"humilité"}},
+{w:"יסודי",m:"fondamental, essentiel",he:"נדרש שינוי ____ בשיטת החינוך.",fr:"Un changement ___ du système éducatif est nécessaire.",d:["רהוט","קלוש","דווקני"],tr:{יסודי:"fondamental",רהוט:"fluide",קלוש:"ténu",דווקני:"méticuleux"}},
+{w:"הבנה",m:"compréhension, entendement",he:"הוא הגיע ל____ עמוקה של הנושא.",fr:"Il parvint à une ___ profonde du sujet.",d:["הסכמה","הוכחה","ביאור"],tr:{הבנה:"compréhension",הסכמה:"accord",הוכחה:"preuve",ביאור:"explication"}},
+{w:"נמיכות",m:"humilité, modestie",he:"____ רוח היא מידה נעלה המכובדת בכל תרבות.",fr:"L'___ d'esprit est une qualité noble respectée dans toute culture.",d:["סבלנות","שובבות","הבלגה"],tr:{נמיכות:"humilité",סבלנות:"patience",שובבות:"espièglerie",הבלגה:"retenue"}},
+{w:"הבלגה",m:"retenue, maîtrise de soi",he:"למרות הפרובוקציה, הוא גילה ____ מרשימה.",fr:"Malgré la provocation, il fit preuve d'une ___ impressionnante.",d:["נמיכות","סבלנות","שקידה"],tr:{הבלגה:"retenue",נמיכות:"humilité",סבלנות:"patience",שקידה:"assiduité"}},
+{w:"מחברת",m:"cahier",he:"הוא כתב את כל מחשבותיו ב____ ישנה.",fr:"Il notait toutes ses pensées dans un vieux ___.",d:["גיליון","משקל","פיצול"],tr:{מחברת:"cahier",גיליון:"feuille/numéro",משקל:"gabarit verbal",פיצול:"division"}},
+{w:"מקשן",m:"celui qui questionne, objecte",he:"ה____ בכיתה לא נחה עד שקיבל תשובה מניחה את הדעת.",fr:"Le ___ de la classe ne se reposait pas sans obtenir une réponse.",d:["פרשן","בדחן","כעסן"],tr:{מקשן:"questionneur",פרשן:"commentateur",בדחן:"bouffon",כעסן:"colérique"}},
+{w:"עצרן",m:"avare, qui retient ses biens",he:"ה____ לא הסכים לתרום אפילו שקל אחד.",fr:"L'___ refusait de donner même un seul shekel.",d:["כעסן","שתקן","טיילן"],tr:{עצרן:"avare",כעסן:"colérique",שתקן:"taciturne",טיילן:"randonneur"}},
+{w:"טיילן",m:"amateur de promenades et voyages",he:"כ____ נלהב, הוא הכיר כל שביל בהר.",fr:"En tant que ___ passionné, il connaissait chaque sentier de la montagne.",d:["נופש","פרשן","בדחן"],tr:{טיילן:"randonneur",נופש:"vacances",פרשן:"commentateur",בדחן:"bouffon"}},
+{w:"חסיון",m:"confidentialité, immunité",he:"העיתונאי דרש ____ מקורות כדי להגן על המלשין.",fr:"Le journaliste réclama la ___ des sources pour protéger son informateur.",d:["מאסר","הוכחה","תמיכה"],tr:{חסיון:"confidentialité",מאסר:"prison",הוכחה:"preuve",תמיכה:"soutien"}},
+{w:"יובש",m:"sécheresse, état d'être sec",he:"ה____ השנה גרם לנזקים כבדים לחקלאות.",fr:"La ___ de cette année causa de lourds dégâts à l'agriculture.",d:["עייפות","נופש","הבלגה"],tr:{יובש:"sécheresse",עייפות:"fatigue",נופש:"vacances",הבלגה:"retenue"}},
+{w:"ניגון",m:"mélodie, cantillation",he:"ה____ הישן הזה ריגש את כולם.",fr:"Cette ancienne ___ émut tout le monde.",d:["שביל","גיליון","תולדה"],tr:{ניגון:"mélodie",שביל:"sentier",גיליון:"feuille",תולדה:"conséquence"}},
+{w:"נוכח",m:"réaliser, constater",he:"הוא ____ שהיה טועה כל הזמן.",fr:"Il ___ qu'il s'était trompé depuis le début.",d:["התאמת","הסכמה","הבנה"],tr:{נוכח:"constata/réalisa",התאמת:"confirmation",הסכמה:"accord",הבנה:"compréhension"}},
+{w:"תבערה",m:"incendie, flamme ardente",he:"ה____ פרצה בלב היער וכילתה עצים רבים.",fr:"L'___ éclata au cœur de la forêt et consuma de nombreux arbres.",d:["רעידה","שפשוף","ריסוס"],tr:{תבערה:"incendie",רעידה:"tremblement",שפשוף:"frottement",ריסוס:"vaporisation"}},
+{w:"חיפוש",m:"liberté, congé (sens originel de Rachi)",he:"הפועלים יצאו ל____ קצר בין המשמרות.",fr:"Les ouvriers prirent un court ___ entre les équipes.",d:["נופש","פרידה","הבלגה"],tr:{חיפוש:"congé/liberté",נופש:"vacances",פרידה:"séparation",הבלגה:"retenue"}},
+{w:"ריסוס",m:"vaporisation, aspersion",he:"ה____ של התרופה בחדר עזר לנקותו.",fr:"La ___ du médicament dans la pièce contribua à l'assainir.",d:["שפשוף","קרקוש","קשקוש"],tr:{ריסוס:"vaporisation",שפשוף:"frottement",קרקוש:"grincement",קשקוש:"cliquetis"}},
+{w:"שובבות",m:"espièglerie, malice enfantine",he:"ה____ של הילדים הכעיסה את המורה אך הצחיקה את ההורים.",fr:"L'___ des enfants agaçait l'enseignant mais faisait rire les parents.",d:["התרסה","קמצנות","נמיכות"],tr:{שובבות:"espièglerie",התרסה:"insolence",קמצנות:"avarice",נמיכות:"humilité"}},
+{w:"קרקוש",m:"grincement, tintement",he:"ה____ של הדלת הישנה הפריע לשנתו.",fr:"Le ___ de la vieille porte perturbait son sommeil.",d:["שפשוף","ריסוס","קשקוש"],tr:{קרקוש:"grincement",שפשוף:"frottement",ריסוס:"vaporisation",קשקוש:"cliquetis"}},
+{w:"קשקוש",m:"cliquetis, tintement",he:"ה____ של המטבעות בכיסו הפריע לשקט.",fr:"Le ___ des pièces dans sa poche troubla le silence.",d:["קרקוש","שפשוף","גמגום"],tr:{קשקוש:"cliquetis",קרקוש:"grincement",שפשוף:"frottement",גמגום:"hésitation"}},
+{w:"דווקני",m:"méticuleux, pointilleux",he:"הוא ____ מאוד בכל הנוגע לדקדוק.",fr:"Il est très ___ en ce qui concerne la grammaire.",d:["יסודי","רהוט","מקשן"],tr:{דווקני:"méticuleux",יסודי:"fondamental",רהוט:"fluide",מקשן:"questionneur"}},
+{w:"פגינה",m:"protestation, cri, manifestation",he:"ה____ של התושבים נשמעה עד לעירייה.",fr:"La ___ des habitants se fit entendre jusqu'à la mairie.",d:["פרידה","פחיתות","התרסה"],tr:{פגינה:"protestation",פרידה:"séparation",פחיתות:"dépréciation",התרסה:"insolence"}},
+{w:"פיצול",m:"division, scission",he:"ה____ במפלגה גרם למשבר פוליטי.",fr:"La ___ au sein du parti provoqua une crise politique.",d:["גמגום","מחברת","תולדה"],tr:{פיצול:"division",גמגום:"hésitation",מחברת:"cahier",תולדה:"conséquence"}},
+{w:"צנון",m:"froid, indifférent, apathique",he:"הוא ____ מטבעו ולא התרגש מאף דבר.",fr:"Il est ___ par nature et ne s'enthousiasmait pour rien.",d:["שתקן","עצרן","כעסן"],tr:{צנון:"apathique/froid",שתקן:"taciturne",עצרן:"avare",כעסן:"colérique"}},
+{w:"קלוש",m:"mince, ténu, peu consistant",he:"הוכחותיו היו ____ ולא שכנעו אף אחד.",fr:"Ses preuves étaient ___ et ne convainquirent personne.",d:["דלוח","רהוט","יסודי"],tr:{קלוש:"ténu/mince",דלוח:"trouble",רהוט:"fluide",יסודי:"fondamental"}},
+{w:"סילוף",m:"falsification, déformation",he:"ה____ של העובדות הוביל לאי-הבנה חמורה.",fr:"La ___ des faits mena à un grave malentendu.",d:["גמגום","פיצול","התרסה"],tr:{סילוף:"falsification",גמגום:"hésitation",פיצול:"division",התרסה:"insolence"}},
+{w:"שביל",m:"sentier, chemin étroit",he:"הם הלכו לאורך ה____ הצר בין העצים.",fr:"Ils marchèrent le long du ___ étroit entre les arbres.",d:["ניגון","גיליון","תולדה"],tr:{שביל:"sentier",ניגון:"mélodie",גיליון:"feuille",תולדה:"conséquence"}},
+{w:"תולדה",m:"conséquence, résultat",he:"הפציעה הייתה ____ ישירה של העייפות.",fr:"La blessure était une ___ directe de la fatigue.",d:["שביל","גיליון","ניגון"],tr:{תולדה:"conséquence",שביל:"sentier",גיליון:"feuille",ניגון:"mélodie"}},
+{w:"גבנוני",m:"tortueux, difforme, bossu",he:"הדרך ה____ הובילה לכפר הנסתר.",fr:"Le chemin ___ menait au village caché.",d:["דלוח","קלוש","תמוה"],tr:{גבנוני:"tortueux/bossu",דלוח:"trouble",קלוש:"ténu",תמוה:"étrange"}},
+{w:"עדשה",m:"tache sur la peau, lentille",he:"____ קטנות היו פזורות על לחייה.",fr:"De petites ___ étaient dispersées sur ses joues.",d:["תחבושת","ריסוס","תולדה"],tr:{עדשה:"tache/lentille",תחבושת:"pansement",ריסוס:"vaporisation",תולדה:"conséquence"}},
+{w:"גביה",m:"collecte, recouvrement (d'une dette)",he:"ה____ של החובות לקחה זמן רב.",fr:"Le ___ des dettes prit beaucoup de temps.",d:["הבנה","הסכמה","הוכחה"],tr:{גביה:"recouvrement",הבנה:"compréhension",הסכמה:"accord",הוכחה:"preuve"}},
+{w:"באור",m:"clarification, mise en lumière",he:"ה____ של הנושא הקשה עזר לסטודנטים.",fr:"La ___ du sujet difficile aida les étudiants.",d:["ביאור","הבנה","הוכחה"],tr:{באור:"clarification",ביאור:"explication",הבנה:"compréhension",הוכחה:"preuve"}},
+// ── GROUPE 2 : les 65 nouveaux ──
+{w:"אחליות",m:"désirs, aspirations (pluriel poétique)",he:"ה____ שלו היו גדולות מכפי שניתן לממש.",fr:"Ses ___ étaient plus grandes que ce qu'il pouvait réaliser.",d:["שאיפה","תולדה","הבנה"],tr:{אחליות:"aspirations",שאיפה:"aspiration",תולדה:"conséquence",הבנה:"compréhension"}},
+{w:"אילוף",m:"dressage, apprivoisement, formation",he:"ה____ של הכלב לקח שלושה חודשים.",fr:"Le ___ du chien prit trois mois.",d:["שקידה","הכבדה","שטירה"],tr:{אילוף:"dressage",שקידה:"assiduité",הכבדה:"balayage",שטירה:"discipline"}},
+{w:"אצור",m:"conservé, thésaurisé, mis en réserve",he:"המידע ה____ בארכיון נשמר בקפידה.",fr:"Les données ___ dans les archives étaient soigneusement gardées.",d:["גרוס","טחון","דלוח"],tr:{אצור:"conservé",גרוס:"broyé",טחון:"moulu",דלוח:"trouble"}},
+{w:"בליטה",m:"saillie, bosse, partie qui dépasse",he:"ה____ על הקיר בלטה ומנעה את המעבר.",fr:"La ___ sur le mur dépassait et bloquait le passage.",d:["מעידה","עיקר","מעגל"],tr:{בליטה:"saillie/bosse",מעידה:"trébuchement",עיקר:"racine",מעגל:"rouleau"}},
+{w:"גלח",m:"prêtre catholique (terme de Rachi)",he:"ה____ כתב את הדברים על לוח.",fr:"Le ___ écrivit les mots sur une tablette.",d:["פרשן","בדחן","מקשן"],tr:{גלח:"prêtre catholique",פרשן:"commentateur",בדחן:"bouffon",מקשן:"questionneur"}},
+{w:"גרוס",m:"broyé, concassé, écrasé",he:"הדגן ה____ שימש להכנת הלחם.",fr:"Le grain ___ servait à préparer le pain.",d:["טחון","אצור","דלוח"],tr:{גרוס:"broyé",טחון:"moulu",אצור:"conservé",דלוח:"trouble"}},
+{w:"גרסן",m:"celui qui fixe une version, qui établit un texte",he:"ה____ שינה את נוסח הטקסט הקדום.",fr:"Le ___ modifia la version du texte ancien.",d:["פרשן","מקשן","בדחן"],tr:{גרסן:"réviseur de texte",פרשן:"commentateur",מקשן:"questionneur",בדחן:"bouffon"}},
+{w:"דבקות",m:"adhérence, proximité (au sens grammatical)",he:"ה____ בין שתי המילים ברורה בפסוק.",fr:"L'___ entre les deux mots est claire dans le verset.",d:["בליטה","עיקר","מעגל"],tr:{דבקות:"adhérence/proximité",בליטה:"saillie",עיקר:"racine",מעגל:"rouleau"}},
+{w:"דוכסות",m:"duché, district administratif",he:"ה____ הקטנה הייתה תחת שלטון הנסיך.",fr:"Le petit ___ était sous l'autorité du prince.",d:["שלישות","קצינות","מערופיה"],tr:{דוכסות:"duché",שלישות:"fonction d'adjoint",קצינות:"générosité",מערופיה:"clientèle"}},
+{w:"דקדקת",m:"miettes de viande broyée au fond du pot",he:"ה____ שנשארה בסיר הייתה טעימה מאוד.",fr:"Les ___ restées dans la marmite étaient délicieuses.",d:["חביץ","סרג","סובלה"],tr:{דקדקת:"résidu de viande",חביץ:"fromage frais",סרג:"selle de bête",סובלה:"support"}},
+{w:"הדיוטות",m:"statut de l'homme du peuple, personne ordinaire",he:"ה____ לא הייתה מפריעה לו לחשוב בצורה ברורה.",fr:"Sa condition d'___ ne l'empêchait pas de penser clairement.",d:["פחיתות","נמיכות","שפוי"],tr:{הדיוטות:"condition ordinaire",פחיתות:"dépréciation",נמיכות:"humilité",שפוי:"sensé"}},
+{w:"החתים",m:"faire signer, obtenir une signature",he:"הוא ____ את כולם על המסמך החשוב.",fr:"Il fit ___ tout le monde sur le document important.",d:["הכליל","הכבדה","המראה"],tr:{החתים:"faire signer",הכליל:"inclure",הכבדה:"balayage",המראה:"pari/intervention"}},
+{w:"הכבדה",m:"balayage (sens de Rachi), action d'alourdir",he:"ה____ של הרצפה נעשתה בבוקר.",fr:"Le ___ du sol était fait chaque matin.",d:["החתים","הכליל","המראה"],tr:{הכבדה:"balayage",החתים:"faire signer",הכליל:"inclure",המראה:"pari"}},
+{w:"הכליל",m:"inclure, intégrer, incorporer",he:"הוא ____ את כל הדוגמאות בהסבר שלו.",fr:"Il ___ tous les exemples dans son explication.",d:["החתים","הכבדה","המראה"],tr:{הכליל:"inclure",החתים:"faire signer",הכבדה:"balayage",המראה:"pari"}},
+{w:"המראה",m:"pari, mise, intervention (sens original)",he:"ה____ בין השניים הסתיים ללא מנצח.",fr:"Le ___ entre les deux se termina sans vainqueur.",d:["הכליל","החתים","הפרשה"],tr:{המראה:"pari/mise",הכליל:"inclure",החתים:"faire signer",הפרשה:"distance"}},
+{w:"הפרשה",m:"distance, écart, séparation",he:"ה____ בין שתי הערים הייתה גדולה.",fr:"La ___ entre les deux villes était grande.",d:["המראה","הצנע","מעידה"],tr:{הפרשה:"distance/écart",המראה:"pari",הצנע:"faire ses besoins",מעידה:"trébuchement"}},
+{w:"הצנע",m:"faire ses besoins (euphémisme de Rachi)",he:"הוא נכנס למערה בשביל ה____.",fr:"Il entra dans la grotte pour ___.",d:["הפרשה","הכבדה","הכליל"],tr:{הצנע:"faire ses besoins",הפרשה:"distance",הכבדה:"balayage",הכליל:"inclure"}},
+{w:"הריח",m:"dégager une odeur (verbe causatif)",he:"הפרח ____ ריח נפלא בכל הגן.",fr:"La fleur ___ un parfum merveilleux dans tout le jardin.",d:["זרם","זהוב","זחות"],tr:{הריח:"dégager une odeur",זרם:"couler",זהוב:"doré",זחות:"arrogance"}},
+{w:"הרתחה",m:"ébullition, action de faire bouillir",he:"ה____ של הסיר ניקתה את הזוהמה.",fr:"L'___ de la marmite élimina les impuretés.",d:["תבערה","רעידה","ריסוס"],tr:{הרתחה:"ébullition",תבערה:"incendie",רעידה:"tremblement",ריסוס:"vaporisation"}},
+{w:"השפיך",m:"verser, répandre (forme causative)",he:"הוא ____ את המים על הקרקע.",fr:"Il ___ l'eau sur le sol.",d:["ריסוס","הרתחה","זרם"],tr:{השפיך:"verser/répandre",ריסוס:"vaporisation",הרתחה:"ébullition",זרם:"couler"}},
+{w:"התחמרמר",m:"se contracter, se recroqueviller",he:"הבשר ____ מהחום העז.",fr:"La viande ___ sous la forte chaleur.",d:["התייבש","התנתק","נמלג"],tr:{התחמרמר:"se recroqueviller",התייבש:"sécher",התנתק:"se détacher",נמלג:"être ébouillanté"}},
+{w:"התחסן",m:"se renforcer, résister, se retenir",he:"הוא ____ בפני כל הפיתויים.",fr:"Il ___ face à toutes les tentations.",d:["הבלגה","התחמרמר","התייבש"],tr:{התחסן:"résister/se retenir",הבלגה:"retenue",התחמרמר:"se recroqueviller",התייבש:"sécher"}},
+{w:"התייבש",m:"sécher, devenir sec",he:"הכביסה ____ מהר בשמש.",fr:"Le linge ___ vite au soleil.",d:["התחמרמר","התנתק","נמלג"],tr:{התייבש:"sécher",התחמרמר:"se recroqueviller",התנתק:"se détacher",נמלג:"être ébouillanté"}},
+{w:"התנתק",m:"se détacher, se déchirer, se couper",he:"החבל ____ פתאום ותלמיד נפל.",fr:"La corde ___ soudain et l'élève tomba.",d:["התייבש","התחמרמר","נמלג"],tr:{התנתק:"se détacher",התייבש:"sécher",התחמרמר:"se recroqueviller",נמלג:"être ébouillanté"}},
+{w:"התשיר",m:"offrir un cadeau, apporter un présent",he:"הוא ____ לה מתנה יפה ביום הולדתה.",fr:"Il lui ___ un beau cadeau pour son anniversaire.",d:["החתים","הכליל","הכבדה"],tr:{התשיר:"offrir un cadeau",החתים:"faire signer",הכליל:"inclure",הכבדה:"balayage"}},
+{w:"זהוב",m:"doré, de couleur or",he:"השדה ה____ נראה כמו ים של זהב.",fr:"Le champ ___ ressemblait à une mer d'or.",d:["גרוס","אצור","דלוח"],tr:{זהוב:"doré",גרוס:"broyé",אצור:"conservé",דלוח:"trouble"}},
+{w:"זחות",m:"arrogance, morgue issue de l'orgueil",he:"ה____ שלו הרחיקה ממנו את כל חבריו.",fr:"Son ___ avait éloigné tous ses amis.",d:["התרסה","פחיתות","הדיוטות"],tr:{זחות:"arrogance",התרסה:"insolence",פחיתות:"dépréciation",הדיוטות:"condition ordinaire"}},
+{w:"זרם",m:"couler, ruisseler (verbe)",he:"המים ____ במהירות לאורך הנחל.",fr:"L'eau ___ rapidement le long du ruisseau.",d:["הריח","השפיך","הרתחה"],tr:{זרם:"couler",הריח:"dégager odeur",השפיך:"verser",הרתחה:"ébullition"}},
+{w:"חביץ",m:"fromage frais, lait caillé",he:"הם אכלו ____ טרי עם לחם בבוקר.",fr:"Ils mangèrent du ___ frais avec du pain le matin.",d:["דקדקת","סרג","סובלה"],tr:{חביץ:"fromage frais",דקדקת:"résidu de viande",סרג:"selle de bête",סובלה:"support"}},
+{w:"חירב",m:"dévaster, détruire (verbe)",he:"הצבא ____ את העיר ולא השאיר אבן על אבן.",fr:"L'armée ___ la ville et ne laissa rien debout.",d:["תבערה","זרם","השפיך"],tr:{חירב:"dévaster",תבערה:"incendie",זרם:"couler",השפיך:"verser"}},
+{w:"חקיקה",m:"gravure, creusement d'un espace ou trou",he:"ה____ על אבן הקבר נעשתה ביד אמן.",fr:"La ___ sur la pierre tombale fut réalisée par un artisan.",d:["בליטה","מעגל","דבקות"],tr:{חקיקה:"gravure",בליטה:"saillie",מעגל:"rouleau",דבקות:"adhérence"}},
+{w:"טורף",m:"droit d'expropriation des biens d'un débiteur",he:"בית המשפט העניק לו זכות ____ על נכסי הלווה.",fr:"Le tribunal lui accorda le droit de ___ sur les biens du débiteur.",d:["גביה","שלישות","מערופיה"],tr:{טורף:"droit d'expropriation",גביה:"recouvrement",שלישות:"fonction d'adjoint",מערופיה:"clientèle"}},
+{w:"טחון",m:"moulu, broyé finement",he:"הקמח ה____ דק היה מתאים לאפיית עוגות.",fr:"La farine ___ finement convient à la pâtisserie.",d:["גרוס","אצור","דלוח"],tr:{טחון:"moulu",גרוס:"broyé",אצור:"conservé",דלוח:"trouble"}},
+{w:"טמום",m:"bouché, obtus, stupide (sens dérivé)",he:"הוא התנהג כאילו היה ____ ולא הבין מאומה.",fr:"Il se comportait comme s'il était ___ et ne comprenait rien.",d:["גבנוני","דלוח","קלוש"],tr:{טמום:"obtus/bouché",גבנוני:"tortueux",דלוח:"trouble",קלוש:"ténu"}},
+{w:"ירקרוקת",m:"mousse, moisissure verte",he:"ה____ כיסתה את האבנים הרטובות ליד הנהר.",fr:"La ___ couvrait les pierres humides près de la rivière.",d:["דקדקת","חביץ","עדשה"],tr:{ירקרוקת:"mousse/moisissure",דקדקת:"résidu de viande",חביץ:"fromage frais",עדשה:"tache/lentille"}},
+{w:"לום",m:"rien du tout (contraction de 'לא כלום')",he:"הוא לא קיבל ____ על עבודתו.",fr:"Il ne reçut ___ pour son travail.",d:["פחיתות","הדיוטות","זחות"],tr:{לום:"rien du tout",פחיתות:"dépréciation",הדיוטות:"condition ordinaire",זחות:"arrogance"}},
+{w:"לעז",m:"traduction en langue étrangère (loaz)",he:"רשי הוסיף ____ בצרפתית עתיקה להסבר המילה.",fr:"Rachi ajouta un ___ en vieux français pour expliquer le mot.",d:["ביאור","גרסן","פרשן"],tr:{לעז:"traduction en langue étrangère",ביאור:"explication",גרסן:"réviseur de texte",פרשן:"commentateur"}},
+{w:"מחבואית",m:"cœur du bois, partie intérieure de l'arbre",he:"ה____ של העץ הייתה קשה במיוחד.",fr:"Le ___ de l'arbre était particulièrement dur.",d:["בליטה","חקיקה","דבקות"],tr:{מחבואית:"cœur du bois",בליטה:"saillie",חקיקה:"gravure",דבקות:"adhérence"}},
+{w:"מעגל",m:"rouleau, cylindre (sens originel de Rachi)",he:"ה____ שימש ליישור הבד.",fr:"Le ___ servait à aplatir le tissu.",d:["מחבואית","בליטה","חקיקה"],tr:{מעגל:"rouleau/cylindre",מחבואית:"cœur du bois",בליטה:"saillie",חקיקה:"gravure"}},
+{w:"מעידה",m:"trébuchement, faux pas, chute",he:"ה____ ברגל גרמה לנפילה פתאומית.",fr:"La ___ du pied causa une chute soudaine.",d:["בליטה","דבקות","הפרשה"],tr:{מעידה:"trébuchement/chute",בליטה:"saillie",דבקות:"adhérence",הפרשה:"distance"}},
+{w:"מערופיה",m:"clientèle habituelle, clients réguliers",he:"בעל החנות הכיר את כל ה____ שלו בשמם.",fr:"Le commerçant connaissait toute sa ___ par leur nom.",d:["גביה","טורף","שלישות"],tr:{מערופיה:"clientèle régulière",גביה:"recouvrement",טורף:"droit d'expropriation",שלישות:"fonction d'adjoint"}},
+{w:"משקל",m:"gabarit verbal, schème morphologique",he:"ה____ של הפועל קובע את צורתו.",fr:"Le ___ du verbe détermine sa forme.",d:["מחברת","גרסן","דבקות"],tr:{משקל:"gabarit verbal",מחברת:"cahier",גרסן:"réviseur de texte",דבקות:"adhérence"}},
+{w:"נאבק",m:"lutter, combattre, se battre",he:"הוא ____ על אמונתו בכל כוחו.",fr:"Il ___ pour ses convictions de toutes ses forces.",d:["התחסן","הבלגה","נמלג"],tr:{נאבק:"lutter",התחסן:"résister",הבלגה:"retenue",נמלג:"être ébouillanté"}},
+{w:"נבח",m:"aboiement (son du chien)",he:"ה____ של הכלבים העיר את כל השכנים.",fr:"L'___ des chiens réveilla tous les voisins.",d:["קרקוש","קשקוש","גמגום"],tr:{נבח:"aboiement",קרקוש:"grincement",קשקוש:"cliquetis",גמגום:"hésitation"}},
+{w:"נמלג",m:"être ébouillanté, brûlé par l'eau chaude",he:"הוא ____ כשנגע במים הרותחים.",fr:"Il ___ en touchant l'eau bouillante.",d:["התחמרמר","התייבש","התנתק"],tr:{נמלג:"être ébouillanté",התחמרמר:"se recroqueviller",התייבש:"sécher",התנתק:"se détacher"}},
+{w:"נקבה",m:"orifice féminin, cavité (sens anatomique de Rachi)",he:"רשי השתמש במילה ____ בהקשר אנטומי בלבד.",fr:"Rachi utilisa le mot ___ uniquement dans un contexte anatomique.",d:["הצנע","הפרשה","עדשה"],tr:{נקבה:"cavité/orifice",הצנע:"faire ses besoins",הפרשה:"distance",עדשה:"tache/lentille"}},
+{w:"סובלה",m:"support, dispositif pour poser un récipient",he:"ה____ עליה הניחו את הסיר הייתה עשויה ברזל.",fr:"Le ___ sur lequel on posait la marmite était en fer.",d:["דקדקת","חביץ","סרג"],tr:{סובלה:"support/socle",דקדקת:"résidu de viande",חביץ:"fromage frais",סרג:"selle de bête"}},
+{w:"סרג",m:"selle d'animal, tissu de bât",he:"ה____ על גבי הסוס חוזק היטב לפני הנסיעה.",fr:"La ___ sur le cheval fut bien sanglée avant le départ.",d:["דקדקת","חביץ","סובלה"],tr:{סרג:"selle de bête",דקדקת:"résidu de viande",חביץ:"fromage frais",סובלה:"support"}},
+{w:"עיקר",m:"racine grammaticale, élément fondamental",he:"ה____ של המילה מגלה את מקורה.",fr:"La ___ du mot révèle son origine.",d:["משקל","דבקות","גרסן"],tr:{עיקר:"racine grammaticale",משקל:"gabarit verbal",דבקות:"adhérence",גרסן:"réviseur de texte"}},
+{w:"עלק",m:"splendeur du paradis (sens rare et poétique)",he:"בשיר הוא תיאר את ה____ של גן עדן.",fr:"Dans le poème, il décrivit la ___ du paradis.",d:["צחות","ניגון","לום"],tr:{עלק:"splendeur du paradis",צחות:"pureté du style",ניגון:"mélodie",לום:"rien du tout"}},
+{w:"עצור",m:"souffrir de constipation (sens médical de Rachi)",he:"הוא היה ____ ולא אכל דבר כל היום.",fr:"Il était ___ et ne mangea rien de toute la journée.",d:["נמלג","התחמרמר","נאבק"],tr:{עצור:"constipé",נמלג:"ébouillanté",התחמרמר:"recroquevillé",נאבק:"luttant"}},
+{w:"פספוס",m:"éparpillement d'herbes, dispersion",he:"ה____ של העשבים בגינה נעשה בזהירות.",fr:"L'___ des herbes dans le jardin fut fait avec soin.",d:["ריסוס","שפשוף","הרתחה"],tr:{פספוס:"éparpillement",ריסוס:"vaporisation",שפשוף:"frottement",הרתחה:"ébullition"}},
+{w:"פרטיות",m:"vie privée, espace personnel (sens moderne)",he:"הוא שמר על ה____ שלו בקפדנות.",fr:"Il protégeait sa ___ avec beaucoup de soin.",d:["הדיוטות","זחות","פחיתות"],tr:{פרטיות:"vie privée",הדיוטות:"condition ordinaire",זחות:"arrogance",פחיתות:"dépréciation"}},
+{w:"פשרון",m:"sens d'une chose, explication simple",he:"הוא ביקש ____ פשוט לתופעה המורכבת.",fr:"Il demanda un simple ___ du phénomène complexe.",d:["ביאור","באור","גרסן"],tr:{פשרון:"explication simple",ביאור:"explication",באור:"clarification",גרסן:"réviseur de texte"}},
+{w:"קנמנית",m:"arbre cannelle, cinnamome",he:"ה____ גדלה באזורים חמים ולחים.",fr:"Le ___ pousse dans les régions chaudes et humides.",d:["ירקרוקת","עדשה","חביץ"],tr:{קנמנית:"cannelier",ירקרוקת:"mousse/moisissure",עדשה:"tache/lentille",חביץ:"fromage frais"}},
+{w:"קצינות",m:"générosité d'esprit, noblesse",he:"ה____ שגילה כלפי האורחים הפתיעה את כולם.",fr:"La ___ dont il fit preuve envers ses hôtes surprit tout le monde.",d:["נמיכות","סבלנות","שקידה"],tr:{קצינות:"générosité d'esprit",נמיכות:"humilité",סבלנות:"patience",שקידה:"assiduité"}},
+{w:"ראש",m:"façonner une tête, donner une forme (verbe de Rachi)",he:"האמן ____ את הפסל בידיים מיומנות.",fr:"L'artiste ___ la sculpture avec des mains habiles.",d:["חקיקה","הכליל","המראה"],tr:{ראש:"façonner",חקיקה:"gravure",הכליל:"inclure",המראה:"pari"}},
+{w:"רביה",m:"tir, action de tirer (de 'רובה' — fusil)",he:"ה____ המדויקת של הקשת פגעה במטרה.",fr:"Le ___ précis de l'archer atteignit la cible.",d:["שטירה","שלישות","מערופיה"],tr:{רביה:"tir/action de tirer",שטירה:"discipline/gestion",שלישות:"fonction d'adjoint",מערופיה:"clientèle"}},
+{w:"רגלי",m:"fantassin, qui va à pied (adverbe et nom)",he:"החיילים ה____ צעדו כל הלילה.",fr:"Les soldats ___ marchèrent toute la nuit.",d:["טיילן","שביל","נופש"],tr:{רגלי:"fantassin/à pied",טיילן:"randonneur",שביל:"sentier",נופש:"vacances"}},
+{w:"ריפוד",m:"rembourrage, revêtement intérieur",he:"ה____ של הכיסא הפך אותו לנוח יותר.",fr:"Le ___ du fauteuil le rendit bien plus confortable.",d:["שפשוף","ריסוס","הרתחה"],tr:{ריפוד:"rembourrage",שפשוף:"frottement",ריסוס:"vaporisation",הרתחה:"ébullition"}},
+{w:"שטירה",m:"maintien de l'ordre, gouvernance, discipline",he:"ה____ במחנה הבטיחה שכולם מילאו את תפקידם.",fr:"La ___ au camp s'assurait que chacun remplissait son rôle.",d:["שלישות","קצינות","אילוף"],tr:{שטירה:"discipline/gouvernance",שלישות:"fonction d'adjoint",קצינות:"générosité",אילוף:"dressage"}},
+{w:"שלישות",m:"fonction de l'adjoint, rôle de tiers",he:"ה____ שלו הייתה לתווך בין שני הצדדים.",fr:"Sa ___ consistait à servir d'intermédiaire entre les deux parties.",d:["שטירה","קצינות","דוכסות"],tr:{שלישות:"fonction d'adjoint",שטירה:"discipline",קצינות:"générosité",דוכסות:"duché"}}
+];
+
+let mode='he', order=ALL.map((_,i)=>i), idx=0;
+const ans={};
+
+function setMode(m){
+  mode=m;
+  ['btnHe','btnFr','btnBoth'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(m==='he'?'btnHe':m==='fr'?'btnFr':'btnBoth').classList.add('active');
+  render();
+}
+function shuffleAll(){
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  idx=0; Object.keys(ans).forEach(k=>delete ans[k]); render();
+}
+function shuf(a){return [...a].sort(()=>Math.random()-.5);}
+function render(){
+  const qi=order[idx], q=ALL[qi], a=ans[qi], done=a!==undefined;
+  const tiles=shuf([q.w,...q.d]);
+  document.getElementById('ctr').textContent=(idx+1)+' / '+ALL.length;
+  document.getElementById('prev').disabled=idx===0;
+  document.getElementById('next').disabled=idx===order.length-1;
+  const blankHe=done?'<span class="blank" style="color:'+(a===q.w?'var(--green)':'var(--red)')+'">'+a+'</span>':'<span class="blank">_____</span>';
+  const blankFr=done?'<span style="font-weight:700;color:'+(a===q.w?'var(--green)':'var(--red)')+'">'+a+'</span>':'<span style="font-weight:600;border-bottom:2px solid var(--gold)">_____</span>';
+  const sentHe=q.he.replace('____',blankHe);
+  const sentFr=q.fr.replace('___',blankFr);
+  let fb='';
+  if(a===q.w) fb='<div class="fb ok">✓ Exact ! — '+q.m+'</div>';
+  else if(done) fb='<div class="fb ko">✗ Réponse : '+q.w+' — '+q.m+'</div>';
+  const tHtml=tiles.map(t=>{
+    let c='tile';
+    if(done){if(t===q.w)c+=' ok';else if(t===a)c+=' ko';else c+=' off';}
+    const tip=q.tr[t]||'';
+    const wc='tile-wrap'+(done?' answered':'');
+    return '<div class="'+wc+'"><span class="'+c+'" onclick="pick('+qi+',\''+t+'\')">'+t+'</span><div class="tooltip">'+tip+'</div></div>';
+  }).join('');
+  const showHe=mode==='he'||mode==='both';
+  const showFr=mode==='fr'||mode==='both';
+  document.getElementById('card').innerHTML=
+    '<div class="cols">'+
+      '<div class="col-l">'+
+        (showHe?'<div class="lbl">עברית</div><div class="sent-he">'+sentHe+'</div>':'')+
+        (showFr?'<div class="lbl">Français</div><div class="sent-fr">'+sentFr+'</div>':'')+
+        fb+
+      '</div>'+
+      '<div class="col-r">'+
+        '<div class="lbl" style="margin-bottom:8px">בחר • survole pour voir le français</div>'+
+        '<div class="tiles">'+tHtml+'</div>'+
+      '</div>'+
+    '</div>';
+  const ok=Object.entries(ans).filter(([i,v])=>v===ALL[i].w).length;
+  const tot=Object.keys(ans).length;
+  document.getElementById('sc').textContent=ok+' / '+tot;
+  document.getElementById('pf').style.width=(ok/ALL.length*100)+'%';
+}
+function pick(qi,t){if(ans[qi]!==undefined)return;ans[qi]=t;render();}
+function go(d){idx=Math.max(0,Math.min(order.length-1,idx+d));render();}
+render();
+</script>
+</body>
+</html>
